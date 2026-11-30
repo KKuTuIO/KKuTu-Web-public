@@ -1,0 +1,75 @@
+{
+  "version": "3.0.0",
+  "maxPlayers": 400,
+  "gameServers": [
+    {
+      "name": "감자",
+      "is-secure": true,
+      "public-host": "<Your WebSocket Domain>",
+      "key": "<Key>",
+      "host": "127.0.0.2",
+      "port": 8080,
+      "cid": 1,
+      "reconnect": {
+        "enabled": true,
+        "retryInterval": 86400
+      },
+      "management": {
+        "sshTarget": "kkutu-potato",
+        "sshKeyPath": "/opt/kkutu-web/ssh/game-server-ed25519",
+        "workingDirectory": "/srv/kkutu-game",
+        "pm2ProcessName": "kkutu-potato"
+      }
+    }
+  ],
+  "serviceMode": "NORMAL",
+  "mainPage": {
+    "status": false,
+    "title": "",
+    "body": "",
+    "noticeTitle": "",
+    "noticeMessage": "",
+    "showNotice": false
+  },
+  "adminMasters": [
+    "<Account UUID>"
+  ],
+  "cdnHost": "<CDN Host>",
+  "apiKey": "<API Key>",
+  "cryptoKey": "<32-Bit Secret Key>",
+  "geoIp": {
+    "db11Path": "/path/to/IP2LOCATION-LITE-DB11.IPV6.BIN",
+    "asnPath": "/path/to/IP2LOCATION-LITE-ASN.IPV6.BIN",
+    "domesticExemptCidrs": [
+      "1.2.3.4/32"
+    ]
+  },
+  "connectionLog": {
+    "retention": {
+      "enabled": true,
+      "months": 12,
+      "batchSize": 10000,
+      "maxBatchesPerRun": 10
+    }
+  },
+  "suspicionLog": {
+    "retention": {
+      "enabled": true,
+      "months": 12,
+      "batchSize": 10000,
+      "maxBatchesPerRun": 10
+    }
+  },
+  "reportLog": {
+    "retention": {
+      "enabled": true,
+      "months": 36,
+      "batchSize": 10000,
+      "maxBatchesPerRun": 10
+    }
+  },
+  "moderationLogService": {
+    "publicUrl": "https://logs-admin.kkutu.io",
+    "signingSecret": "<32-Bit or Longer Secret Key>"
+  }
+}

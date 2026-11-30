@@ -1,0 +1,19 @@
+{
+  "name": "kkutu-web",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --dir Frontpage dev",
+    "check": "pnpm --dir Frontpage check",
+    "test": "pnpm --dir Frontpage test",
+    "build": "pnpm --dir Frontpage build",
+    "verify": "pnpm check && pnpm test && pnpm build"
+  },
+  "license": "AGPL-3.0-only",
+  "author": {
+    "name": "KKuTuIO",
+    "email": "admin@kkutu.io",
+    "url": "https://kkutu.io"
+  },
+  "packageManager": "pnpm@11.23.0"
+}

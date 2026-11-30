@@ -1,0 +1,101 @@
+<!--
+  ~ KKuTu-Web (https://github.com/KKuTuIO/KKuTu-Web)
+  ~ Copyright (C) 2021 KKuTuIO <admin@kkutu.io>
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU Affero General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU Affero General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU Affero General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <title th:text="#{title}"></title>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+    <link rel="canonical" th:href="${canonicalUrl}">
+    <meta name="description" th:content="#{meta.description}">
+    <meta name="keywords" th:content="#{meta.keywords}">
+
+    <meta property="og:image" th:content="#{og.image}">
+    <meta property="og:url" th:content="@{/}">
+    <meta property="og:title" th:content="#{og.title}">
+    <meta property="og:description" th:content="#{og.description}">
+
+    <link rel="stylesheet" th:href="@{${cdnHost} + '/css/m_style.css?rv=' + ${runnerVersion}}"/>
+    <link rel="stylesheet" href="https://assets.kkutu.io/fonts/fontawesome-pro-7.1.0-web/css/fontawesome.min.css"/>
+    <link rel="stylesheet" href="https://assets.kkutu.io/fonts/fontawesome-pro-7.1.0-web/css/solid.min.css"/>
+    <link rel="stylesheet" href="https://assets.kkutu.io/fonts/fontawesome-pro-7.1.0-web/css/regular.min.css"/>
+    <link rel="stylesheet" th:href="@{${cdnHost} + '/css/expl.css?rv=' + ${runnerVersion}}"/>
+    <link rel="manifest" href="/manifest.json" th:href="@{/manifest.json}">
+
+    <script type="text/javascript" th:inline="javascript" nonce="HhKDLdJS4bHMDv6V">
+        var loginProfile = /*[[${profile}]]*/'';
+        var Messages = /*[[${messages}]]*/{};
+        var GoodDetails = /*[[${goodDetails}]]*/{};
+
+        function getObject(v, i) {
+            Object.defineProperty(v, i, {value: v[i], writable: false});
+        }
+
+        getObject(window.WebSocket, "send");
+        getObject(window.WebSocket, "onmessage");
+        getObject(window, "WebSocket");
+
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-PBFPQKD');
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener("load", function() {
+                navigator.serviceWorker.register('https://kkutu.io/js/pwa-service-worker.js').then(function() {
+                    console.log('ServiceWorker 등록됨');
+                });
+            });
+        }
+    </script>
+    <script src="https://cdn.kkutu.io/js/jquery.min.js?v=1.12.4" type="text/javascript"></script>
+    <script type="text/javascript" src="https://cdn.kkutu.io/js/global.min.js?v=4.2.2a"></script>
+    <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"
+    integrity="sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka" crossorigin="anonymous"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7356923884519790" crossorigin="anonymous"></script>
+</head>
+<body style="min-width: 200px;">
+
+<div id="Top">
+    <div th:insert="~{m_menu}" th:remove="tag" th:unless="${#strings.startsWith(viewName, 'view/login')}"></div>
+    <div id="global-notice">
+        <div id="gn-content"></div>
+    </div>
+</div>
+
+<div id="Jungle">
+    <span id="mobile" th:text="${mobile}"></span>
+    <div id="Background"></div>
+
+    <th:block th:if="${viewName == 'view/kkutu/kkutu' || viewName == 'view/kkutu/m_kkutu'}">
+        <div id="Yell"></div>
+        <div id="Loading" th:text="#{kkutu.loading}"></div>
+        <div id="Balloons" style="position: absolute;"></div>
+    </th:block>
+</div>
+
+<div id="Middle" th:insert="~{${viewName}}"></div>
+
+<div id="Bottom" th:unless="${#strings.startsWith(viewName, 'view/login')}">
+    <div class="bottom-legal" th:utext="#{legal.copyright}"></div>
+    <div style="float: left; width: 100%; margin: 10px 0;"></div>
+</div>
+</body>
+</html>

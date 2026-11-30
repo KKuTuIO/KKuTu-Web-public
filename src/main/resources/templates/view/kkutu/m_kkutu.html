@@ -1,0 +1,1325 @@
+<!--
+  ~ KKuTu-Web (https://github.com/KKuTuIO/KKuTu-Web)
+  ~ Copyright (C) 2021 KKuTuIO <admin@kkutu.io>
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU Affero General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU Affero General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU Affero General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+
+<div th:remove="tag" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:th="http://www.thymeleaf.org">
+    <link rel="stylesheet" th:href="@{${cdnHost} + '/css/in_game_kkutu_shop.css?rv=' + ${runnerVersion}}"/>
+    <link rel="stylesheet" th:href="@{${cdnHost} + '/css/in_m_kkutu.css?rv=' + ${runnerVersion}}"/>
+
+    <style>
+        body, #Intro, .Product {
+            overscroll-behavior-y: contain;
+            touch-action: pan-x pan-y;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        input {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+    </style>
+
+    <span id="PUBLIC">true</span>
+    <!-- span#PORT= locals.PORT-->
+    <span id="URL" th:text="${websocketUrl}"></span>
+    <span id="MOREMI_PART" th:text="${moremiParts}"></span>
+    <span id="AVAIL_EQUIP" th:text="${moremiEquips}"></span>
+    <span id="RULE" th:text="${gameRules}"></span>
+    <span id="OPTIONS" th:text="${gameOptions}"></span>
+
+    <div id="Intro">
+        <img id="intro" th:src="${mobileIntroImage}" alt="로딩 이미지">
+        <img class="game-grade-badge" th:src="@{https://cdn.kkutu.io/img/game_grade_all.svg}" src="" alt="전체이용가"/>
+        <!-- img#intro-start(src='https://cdn.kkutu.io/img/kkutu/intro_start.gif')-->
+        <div id="version" th:text="${version + ' (모바일)'}"></div>
+        <div id="intro-text" th:text="#{kkutu.loading}"></div>
+    </div>
+    <th:block th:replace="~{view/kkutu/m_menu}"/>
+    <div id="cherry-blossom-container"></div>
+    <th:block layout:replace="~{view/kkutu/dialog::dialog(id='SettingDiag',width=300,title=#{kkutu.dialog.setting.title})}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.setting.bgm-volume}"></h4>
+                <th:block layout:replace="~{view/kkutu/option::settingOptionVolume(id='volume-bgm')}"/>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.setting.effect-volume}"></h4>
+                <th:block layout:replace="~{view/kkutu/option::settingOptionVolume(id='volume-effect')}"/>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.setting.ui-volume}"></h4>
+                <th:block layout:replace="~{view/kkutu/option::settingOptionVolume(id='volume-ui')}"/>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.setting.deny-whisper.title}"></h4>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingRadioOption(id='off',name='denyWhisperType',text=#{kkutu.dialog.setting.deny-whisper.off})}"/>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingRadioOption(id='guest',name='denyWhisperType',text=#{kkutu.dialog.setting.deny-whisper.guest})}"/>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingRadioOption(id='friend',name='denyWhisperType',text=#{kkutu.dialog.setting.deny-whisper.friend})}"/>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingRadioOption(id='near',name='denyWhisperType',text=#{kkutu.dialog.setting.deny-whisper.near})}"/>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.setting.allow-badword.title}"></h4>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingRadioOption(id='filter-off', val='off', name='allowBadwordType', text=#{kkutu.dialog.setting.allow-badword.off})}"/>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingRadioOption(id='blind', name='allowBadwordType', text=#{kkutu.dialog.setting.allow-badword.heart})}"/>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.setting.deny-request.title}"></h4>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='deny-invite',text=#{kkutu.dialog.setting.deny-request.invite})}"/>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='deny-lobby',text=#{kkutu.dialog.setting.deny-request.lobby})}"/>
+                <h4></h4>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='deny-friend',text=#{kkutu.dialog.setting.deny-request.friend})}"/>
+            </div>
+            <div class="dialog-bar" style="display: none;">
+                <h4 th:text="#{kkutu.dialog.setting.match.title}"></h4>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='hide-room',text=#{kkutu.dialog.setting.match.hide-room})}"/>
+                <th:block
+                layout:replace="~{view/kkutu/option::settingOption(id='hide-user',text=#{kkutu.dialog.setting.match.hide-user})}"/>
+                <h4></h4>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='hide-observer',text=#{kkutu.dialog.setting.match.hide-observer})}"/>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='hide-records',text=#{kkutu.dialog.setting.match.hide-records})}"/>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.setting.game.title}"></h4>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='auto-ready',text=#{kkutu.dialog.setting.game.auto-ready})}"/>
+                <!--<th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='allow-badword',text=#{kkutu.dialog.setting.game.allow-badword})}"/>-->
+                <th:block
+                layout:replace="~{view/kkutu/option::settingOption(id='enable-vibration',text=#{kkutu.dialog.setting.game.enable-vibration})}"/>
+                <h4></h4>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='enable-spectator-tag',text=#{kkutu.dialog.setting.game.enable-spectator-tag})}"/>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='enable-fusion',text=#{kkutu.dialog.setting.game.enable-fusion}, style='display:none;')}"/>
+            </div>
+            <!--
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.setting.etc.title}"></h4>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='sort-user',text=#{kkutu.dialog.setting.etc.sort-user},style='width: 200px')}"/>
+                <h4></h4>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='only-waiting',text=#{kkutu.dialog.setting.etc.only-waiting},style='width: 200px')}"/>
+                <h4></h4>
+                <th:block
+                        layout:replace="~{view/kkutu/option::settingOption(id='only-unlock',text=#{kkutu.dialog.setting.etc.only-unlock},style='width: 200px')}"/>
+            </div>
+            -->
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.setting.lobby-bgm.title}"></h4>
+                <select id="select-lobby-bgm">
+                    <option th:text="#{kkutu.dialog.setting.lobby-bgm.info}" disabled>배경 음악을 선택하세요.</option>
+                    <option th:value="LobbyBGM">오리지널 끄투 (2014)</option>
+                    <option th:value="LobbyBGM_NEW">새로운 시작 (2020)</option>
+                    <option th:value="LobbyBGM_2024_Fall">끄투리오 가을 (2024)</option>
+                    <option th:value="LobbyBGM_2024_Winter">끄투리오 겨울 (2024)</option>
+                    <option th:value="LobbyBGM_2025_8th">끄투리오 8주년 (2025)</option>
+                    <option th:value="LobbyBGM_2025_Winter">끄투리오 겨울 (2025)</option>
+                    <option th:value="LobbyBGM_2026_Spring" selected>끄투리오 봄 (2026)</option>
+                    <!-- <option th:value="LobbyBGMSeolBGM">끄투 명절</option> -->
+                    <!-- <option th:value="LobbyBGM_KKuTuIO_Seol">끄투리오 명절</option> -->
+                </select>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.setting.bgm.title}"></h4>
+                <select id="select-bgm">
+                    <option th:text="#{kkutu.dialog.setting.bgm.info}" disabled>효과음을 선택하세요.</option>
+                    <option th:value="kkutu">오리지널 끄투</option>
+                    <option th:value="kkutuio" selected>끄투리오</option>
+                    <option th:value="new_start">새로운 시작</option>
+                    <option th:value="acoustic">어쿠스틱</option>
+                </select>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="setting-ok" class="confirm-btn" th:text="#{kkutu.dialog.setting.save}"></button>
+                <button id="setting-server" th:text="#{kkutu.dialog.setting.change-server}"></button>
+                <button id="setting-load" th:text="#{kkutu.dialog.setting.load}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='KkisImportDiag',width=300,title=#{kkutu.dialog.setting.load})}">
+        <th:block layout:fragment="content">
+            <details class="kkis-import-section kkis-import-card" open>
+                <summary th:text="#{kkutu.dialog.accountOptions.import.code.title}"></summary>
+                <div class="dialog-bar kkis-code-entry">
+                    <input id="kkis-import-code" type="text" maxlength="8"
+                           th:attr="placeholder=#{kkutu.dialog.accountOptions.import.code.placeholder}">
+                    <button id="kkis-import-code-ok" type="button"
+                            th:text="#{kkutu.dialog.accountOptions.import.code.ok}"></button>
+                </div>
+            </details>
+            <details class="kkis-import-section kkis-import-card" open>
+                <summary th:text="#{kkutu.dialog.accountOptions.import.file.title}"></summary>
+                <div class="dialog-bar">
+                    <input id="setting-file" class="kkis-import-file" type="file" accept=".kkis">
+                </div>
+                <div class="dialog-bar theme-preset-controls">
+                    <button id="kkis-import-toggle-all" type="button"></button>
+                </div>
+                <div class="dialog-bar kkis-selection-list" id="kkis-import-list">
+                    <div class="dialog-opt kkis-selection-item">
+                        <input id="kkis-import-kks" data-import-key="kks" type="checkbox" checked>
+                        <label for="kkis-import-kks" th:text="#{kkutu.dialog.accountOptions.export.kks}"></label>
+                    </div>
+                    <div class="dialog-opt kkis-selection-item">
+                        <input id="kkis-import-block" data-import-key="block" type="checkbox" checked>
+                        <label for="kkis-import-block" th:text="#{kkutu.dialog.accountOptions.export.block}"></label>
+                    </div>
+                    <div class="dialog-opt kkis-selection-item">
+                        <input id="kkis-import-shut" data-import-key="shut" type="checkbox" checked>
+                        <label for="kkis-import-shut" th:text="#{kkutu.dialog.accountOptions.export.shut}"></label>
+                    </div>
+                    <div class="dialog-opt kkis-selection-item">
+                        <input id="kkis-import-notes" data-import-key="notes" type="checkbox" checked>
+                        <label for="kkis-import-notes" th:text="#{kkutu.dialog.accountOptions.export.notes}"></label>
+                    </div>
+                    <div class="dialog-opt kkis-selection-item">
+                        <input id="kkis-import-theme-presets" data-import-key="themePresets" type="checkbox" checked>
+                        <label for="kkis-import-theme-presets" th:text="#{kkutu.dialog.accountOptions.export.themePresets}"></label>
+                    </div>
+                    <div class="dialog-opt kkis-selection-item">
+                        <input id="kkis-import-wardrobe" data-import-key="wardrobePresets" type="checkbox" checked>
+                        <label for="kkis-import-wardrobe" th:text="#{kkutu.dialog.accountOptions.export.wardrobePresets}"></label>
+                    </div>
+                </div>
+                <div class="dialog-bar tail-button">
+                    <button id="kkis-import-ok" class="confirm-btn" type="button" disabled
+                            th:text="#{kkutu.dialog.accountOptions.import.file.ok}"></button>
+                </div>
+            </details>
+        </th:block>
+    </th:block>
+    <th:block layout:replace="~{view/kkutu/dialog::dialog(id='AccountOptionsDiag',width=300,height=245,title=#{kkutu.dialog.accountOptions.title})}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar" style="text-align: center;">
+                <div class="account-options">
+                    <div class="account-options-menu">
+                        <button id="account-copy-settings" th:utext="#{kkutu.dialog.accountOptions.copySettings}"></button>
+                        <div th:text="#{kkutu.dialog.accountOptions.copySettings.expl}"></div>
+                    </div>
+                </div>
+                <div class="account-options">
+                    <div class="account-options-menu">
+                        <button id="account-check-uid" th:utext="#{kkutu.dialog.accountOptions.checkUid}"></button>
+                        <div th:text="#{kkutu.dialog.accountOptions.checkUid.expl}"></div>
+                    </div>
+                </div>
+                <div class="account-options">
+                    <div class="account-options-menu">
+                        <button id="account-check-survey" th:utext="#{kkutu.dialog.accountOptions.checkSurvey}"></button>
+                        <div th:text="#{kkutu.dialog.accountOptions.checkSurvey.expl}"></div>
+                    </div>
+                </div>
+                <div class="account-options">
+                    <div class="account-options-menu">
+                        <button id="account-check-membership-info" th:utext="#{kkutu.dialog.accountOptions.checkMembershipInfo}"></button>
+                        <div th:text="#{kkutu.dialog.accountOptions.checkMembershipInfo.expl}"></div>
+                    </div>
+                </div>
+                <div class="account-options">
+                    <div class="account-options-menu">
+                        <button id="account-use-coupon" th:utext="#{kkutu.dialog.accountOptions.useCoupon}"></button>
+                        <div th:text="#{kkutu.dialog.accountOptions.useCoupon.expl}"></div>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='KkisExportDiag',width=300,title=#{kkutu.dialog.accountOptions.export.title})}">
+        <th:block layout:fragment="content">
+            <h4 style="margin-bottom: 5px;" th:utext="#{kkutu.dialog.accountOptions.export.expl}"></h4>
+            <div class="dialog-bar theme-preset-controls">
+                <button id="kkis-export-toggle-all" type="button"></button>
+            </div>
+            <div class="dialog-bar kkis-selection-list" id="kkis-export-list">
+                <div class="dialog-opt kkis-selection-item">
+                    <input id="kkis-export-kks" data-export-key="kks" type="checkbox" checked>
+                    <label for="kkis-export-kks" th:text="#{kkutu.dialog.accountOptions.export.kks}"></label>
+                </div>
+                <div class="dialog-opt kkis-selection-item">
+                    <input id="kkis-export-block" data-export-key="block" type="checkbox" checked>
+                    <label for="kkis-export-block" th:text="#{kkutu.dialog.accountOptions.export.block}"></label>
+                </div>
+                <div class="dialog-opt kkis-selection-item">
+                    <input id="kkis-export-shut" data-export-key="shut" type="checkbox" checked>
+                    <label for="kkis-export-shut" th:text="#{kkutu.dialog.accountOptions.export.shut}"></label>
+                </div>
+                <div class="dialog-opt kkis-selection-item">
+                    <input id="kkis-export-notes" data-export-key="notes" type="checkbox" checked>
+                    <label for="kkis-export-notes" th:text="#{kkutu.dialog.accountOptions.export.notes}"></label>
+                </div>
+                <div class="dialog-opt kkis-selection-item">
+                    <input id="kkis-export-theme-presets" data-export-key="themePresets" type="checkbox" checked>
+                    <label for="kkis-export-theme-presets" th:text="#{kkutu.dialog.accountOptions.export.themePresets}"></label>
+                </div>
+                <div class="dialog-opt kkis-selection-item">
+                    <input id="kkis-export-wardrobe" data-export-key="wardrobePresets" type="checkbox" checked>
+                    <label for="kkis-export-wardrobe" th:text="#{kkutu.dialog.accountOptions.export.wardrobePresets}"></label>
+                </div>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="kkis-export-ok" class="confirm-btn" th:text="#{kkutu.dialog.accountOptions.export.ok}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='LeaderboardDiag',width=350,height=450,title=#{kkutu.dialog.leaderboard.title})}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar" style="height: 350px;">
+                <table id="ranking" style="text-align: center;">
+                    <thead style="font-weight: bold; background-color: #DDDDDD;">
+                    <tr>
+                        <td width="30">#</td>
+                        <td width="55" th:text="#{kkutu.dialog.leaderboard.level}">레벨</td>
+                        <td width="115" th:text="#{kkutu.dialog.leaderboard.name}">이름</td>
+                        <td width="100" th:text="#{kkutu.dialog.leaderboard.totalExp}">총 경험치</td>
+                        <td width="40" th:text="#{kkutu.dialog.leaderboard.delta}">변동</td>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="dialog-bar">
+                <h4 style="width: 100%;">
+                    <b id="lb-page"></b> <a id="lb-edit" class="edit-btn"><i class="fa-solid fa-pen-to-square"></i></a>
+                </h4>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="lb-next"><i class="fa-solid fa-angles-right"></i></button>
+                <button id="lb-me" th:utext="#{kkutu.dialog.leaderboard.me}"><i class="fa-solid fa-ranking-star"></i> 내 순위</button>
+                <button id="lb-search" th:utext="#{kkutu.dialog.leaderboard.search}"><i class="fa-solid fa-magnifying-glass"></i> 검색</button>
+                <button id="lb-prev"><i class="fa-solid fa-angles-left"></i></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='MailboxDiag',width=312,height=450,title=#{kkutu.dialog.mailbox.title})}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar" style="height: 400px;">
+                <table id="mails" style="text-align: center;">
+                    <thead style="font-weight: bold; background-color: #DDDDDD;">
+                    <tr>
+                        <td width="120">제목</td>
+                        <td width="120">내용</td>
+                        <td width="70">기한</td>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="mail-ok" class="confirm-btn" th:text="#{kkutu.dialog.mailbox.recieveall}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='QuickDiag',width=320,height=365,title=#{kkutu.dialog.quick.title})}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.quick.gameMode}"></h4>
+                <select id="quick-mode">
+                    <option th:each="gameMode,data : ${gameModes}" th:text="#{'game.mode.' + ${gameMode} + '.name'}"
+                            th:value="${data.index}"></option>
+                </select>
+            </div>
+
+            <div class="dialog-bar" style="height: 195px;">
+                <h4 style="height: 100%;" th:text="#{kkutu.dialog.quick.gameRule}"></h4>
+                <th:block th:each="entry : ${gameOptionMap}">
+                    <th:block layout:replace="~{view/kkutu/option::gameOption(key=${entry.key},prefix='quick')}"/>
+                </th:block>
+            </div>
+            <div class="dialog-bar"><h4 id="quick-status" style="width: 100%; height: 20px;"></h4></div>
+            <div class="dialog-bar"><h4 id="quick-queue" style="width: 100%; height: 20px;"></h4></div>
+            <div class="quick-kakao" style="margin-top: 10px; width: 100%; text-align: center;">
+                <ins class="kakao_ad_area"
+                     style="display:block; margin: 0 auto; width: 320px; height: 50px;"
+                     data-ad-unit = "DAN-RLZCqSs9HpnNdH98"
+                     data-ad-width = "320"
+                     data-ad-height = "50">
+                </ins>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="quick-ok" class="confirm-btn" th:text="#{kkutu.dialog.quick.ok}"></button>
+                <button id="quick-roomtitle" th:text="#{kkutu.dialog.quick.byTitle}"></button>
+                <button id="quick-roomnum" th:text="#{kkutu.dialog.quick.byNumber}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block layout:replace="~{view/kkutu/dialog::dialog(id='RoomDiag',width=300,height=524)}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.room.room-title}"></h4>
+                <input id="room-title" maxlength="20" autocomplete="off"
+                       th:with="pHolder=#{kkutu.dialog.room.room-title.placeholder},
+                                nicknameWithoutHash=${nickname.contains('#') ? nickname.substring(0, nickname.indexOf('#')) : nickname}"
+                       th:placeholder="${nicknameWithoutHash + pHolder}">
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.room.password}"></h4>
+                <input id="room-pw" maxlength="24" th:placeholder="#{kkutu.dialog.room.password.placeholder}" type="password">
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.room.user-limit}"></h4>
+                <input id="room-limit" max="10" min="2" step="1" type="number" value="8">
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.room.gameMode}"></h4>
+                <select id="room-mode">
+                    <optgroup label="한국어">
+                        <option value="3" th:text="#{'game.mode.KSH.name'}">한국어 끝말잇기</option>
+                        <option value="2" th:text="#{'game.mode.KKT.name'}">한국어 쿵쿵따</option>
+                        <option value="8" th:text="#{'game.mode.KAP.name'}">한국어 앞말잇기</option>
+                        <option value="6" th:text="#{'game.mode.KTY.name'}">한국어 타자 대결</option>
+                        <option value="10" th:text="#{'game.mode.KDA.name'}">한국어 단어 대결</option>
+                        <option value="5" th:text="#{'game.mode.KCW.name'}">한국어 십자말풀이</option>
+                        <option value="12" th:text="#{'game.mode.KSS.name'}">한국어 솎솎</option>
+                        <option value="22" th:text="#{'game.mode.KLT.name'}">한국어 잇땅</option>
+                        <option value="15" th:text="#{'game.mode.KWS.name'}">한국어 워드스택</option>
+                        <option value="4" th:text="#{'game.mode.CSQ.name'}">자음퀴즈</option>
+                        <option value="9" th:text="#{'game.mode.HUN.name'}">훈민정음</option>
+                        <option value="17" th:text="#{'game.mode.KDG.name'}">한국어 그림퀴즈</option>
+                        <option value="19" th:text="#{'game.mode.KFT.name'}">한국어 쿵쿵쿵따</option>
+                    </optgroup>
+                    <optgroup label="기타">
+                        <option value="20" th:text="#{'game.mode.KMT.name'}">수학 대결</option>
+                    </optgroup>
+                    <optgroup label="영어">
+                        <option value="1" th:text="#{'game.mode.ESH.name'}">영어 끝말잇기</option>
+                        <option value="0" th:text="#{'game.mode.EKT.name'}">영어 끄투</option>
+                        <option value="14" th:text="#{'game.mode.EAP.name'}">영어 앞말잇기</option>
+                        <option value="7" th:text="#{'game.mode.ETY.name'}">영어 타자 대결</option>
+                        <option value="11" th:text="#{'game.mode.EDA.name'}">영어 단어 대결</option>
+                        <option value="13" th:text="#{'game.mode.ESS.name'}">영어 솎솎</option>
+                        <option value="23" th:text="#{'game.mode.ELT.name'}">영어 잇땅</option>
+                        <option value="16" th:text="#{'game.mode.EWS.name'}">영어 워드스택</option>
+                        <option value="18" th:text="#{'game.mode.EDG.name'}">영어 그림퀴즈</option>
+                        <option value="21" th:text="#{'game.mode.ECW.name'}">영어 십자말풀이</option>
+                    </optgroup>
+                </select></div>
+            <div class="dialog-bar" style="margin-top: -5px; height: 50px;">
+                <h4></h4>
+                <h4 class="dialog-bar-value" id="game-mode-expl" style="width: 100%; font-size: 11px;"></h4>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.room.roundCount}"></h4>
+                <input id="room-round" max="10" min="1" step="1" type="number" value="5">
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.room.roundTime}"></h4>
+                <select id="room-time">
+                    <option value="5" style="color: #FF4444;"></option>
+                    <option value="10"></option>
+                    <option value="30"></option>
+                    <option value="60" selected></option>
+                    <option value="90"></option>
+                    <option value="120"></option>
+                    <option value="150"></option>
+                </select></div>
+            <div class="dialog-bar" style="height: 200px;">
+                <h4 style="height: 100%;" th:text="#{kkutu.dialog.room.gameRule}"></h4>
+                <th:block th:each="entry : ${gameOptionMap}">
+                    <th:block layout:replace="~{view/kkutu/option::gameOption(key=${entry.key},prefix='room')}"/>
+                </th:block>
+
+                <div class="dialog-opt" id="room-injpick-panel">
+                    <button id="room-injeong-pick" style="font-size: 11px;"
+                            th:text="#{kkutu.dialog.room.pickInjeong}"></button>
+                </div>
+            </div>
+            <div class="dialog-bar" style="margin: 0 0 -5px -5px;height: 20px;">
+                <h4></h4>
+                <h4 class="dialog-bar-value" style="font-size: 11px;text-align: right !important;">
+                    <i class="fa-regular fa-clock"></i> <b th:text="#{kkutu.dialog.room.eta}">예상 게임 시간:</b>
+                    <i id="estimated-game-time" style="font-style: normal;"></i>
+                </h4>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="room-ok" class="confirm-btn" th:text="#{kkutu.dialog.room.ok}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='InjPickDiag',width=250,height=425,title=#{kkutu.dialog.injPick.title})}">
+        <th:block layout:fragment="content">
+            <h4 th:text="#{kkutu.dialog.injPick.expl}"></h4>
+            <div class="dialog-bar theme-preset-select-bar">
+                <select id="injpick-preset" aria-label="주제 프리셋">
+                    <option value="">프리셋을 선택하세요</option>
+                </select>
+                <button id="theme-preset-quick-edit" type="button" disabled title="선택한 프리셋 수정">
+                    <i class="fa-solid fa-pen"></i> 수정
+                </button>
+            </div>
+            <div class="dialog-bar theme-preset-controls">
+                <button id="injpick-toggle-all" type="button"><i class="fa-regular fa-square"></i> 전체 선택</button>
+                <button id="theme-preset-settings" type="button"><i class="fa-solid fa-wrench"></i> 프리셋 설정</button>
+            </div>
+            <div id="theme-preset-editing" class="theme-preset-editing" style="display: none;"></div>
+            <div class="dialog-bar" id="injpick-list" style="height: 250px; overflow-y: scroll;">
+                <div class="dialog-opt" id="ko-pick-list" style="width: 100%;">
+                    <div style="float: left; width: 100%;" th:each="theme : ${koThemes}">
+                        <input style="width: auto;" th:id="${'ko-pick-' + theme}" type="checkbox">
+                        <label th:for="${'ko-pick-' + theme}" th:text="#{'word.theme.' + ${theme}}"></label>
+                    </div>
+                </div>
+                <div class="dialog-opt" id="en-pick-list" style="width: 100%;">
+                    <div style="float: left; width: 100%;" th:each="theme : ${enThemes}">
+                        <input style="width: auto;" th:id="${'en-pick-' + theme}" type="checkbox">
+                        <label th:for="${'en-pick-' + theme}" th:text="#{'word.theme.' + ${theme}}"></label>
+                    </div>
+                </div>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="injpick-ok" class="confirm-btn" th:text="#{kkutu.dialog.injPick.ok}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='ThemePresetDiag',width=300,height=390,title='프리셋 설정')}">
+        <th:block layout:fragment="content">
+            <span id="theme-preset-count" style="display: none;">0/10</span>
+            <div id="theme-preset-list" class="theme-preset-list"></div>
+            <div class="dialog-bar tail-button theme-preset-footer">
+                <button id="theme-preset-export" type="button" th:utext="#{kkutu.dialog.preset.export}"></button>
+                <button id="theme-preset-add" type="button" th:utext="#{kkutu.dialog.preset.save}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='WardrobePresetDiag',width=300,height=390,title=#{kkutu.dialog.wardrobe.title})}">
+        <th:block layout:fragment="content">
+            <span id="wardrobe-preset-count" style="display: none;">0/10</span>
+            <div id="wardrobe-preset-list" class="wardrobe-preset-list"></div>
+            <div class="dialog-bar tail-button wardrobe-preset-footer">
+                <button id="wardrobe-preset-export" type="button" th:utext="#{kkutu.dialog.preset.export}"></button>
+                <button id="wardrobe-preset-add" type="button" th:utext="#{kkutu.dialog.preset.save}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block layout:replace="~{view/kkutu/dialog::dialog(id='PracticeDiag',width=300,height=135)}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.practice.level}"></h4>
+                <select id="practice-level">
+                    <option th:text="#{kkutu.dialog.practice.level.0}" value="0"></option>
+                    <option th:text="#{kkutu.dialog.practice.level.1}" value="1"></option>
+                    <option th:text="#{kkutu.dialog.practice.level.2}" value="2"></option>
+                    <option selected th:text="#{kkutu.dialog.practice.level.3}" value="3"></option>
+                    <option th:text="#{kkutu.dialog.practice.level.4}" value="4"></option>
+                    <option th:text="#{kkutu.dialog.practice.level.5}" value="5"></option>
+                </select>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.practice.team}"></h4>
+                <select id="ai-team">
+                    <option selected th:text="#{kkutu.dialog.practice.team.solo}" value="0"></option>
+                    <option value="1">A</option>
+                    <option value="2">B</option>
+                    <option value="3">C</option>
+                    <option value="4">D</option>
+                </select>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="practice-ok" class="confirm-btn" th:text="#{kkutu.dialog.practice.ok}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='ResultDiag',width=300,height=470,title=#{kkutu.dialog.result.title},nocls=true)}">
+        <th:block layout:fragment="content">
+            <div class="result-board"></div>
+            <div class="result-me">
+                <div class="result-me-score"></div>
+                <div class="result-me-money"></div>
+                <div class="result-me-level">
+                    <div class="result-me-level-head" th:text="#{kkutu.dialog.result.level}"></div>
+                    <div class="result-me-level-body"></div>
+                </div>
+                <div class="graph result-me-gauge">
+                    <div class="graph-bar" style="width: NaN%;"></div>
+                </div>
+                <div class="result-me-score-text"></div>
+                <div class="expl result-me-expl"></div>
+            </div>
+            <div class="result-kakao" style="margin-top: 5px; margin-left: 40px;">
+                <ins id="result-ad"
+                     class="kakao_ad_area"
+                     style="display:block; margin: 0 auto; width: 320px; height: 50px;"
+                     data-ad-unit = "DAN-TPldT9XX1CsnlOuR"
+                     data-ad-width = "320"
+                     data-ad-height = "50"
+                ></ins>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="result-ok" class="confirm-btn" th:text="#{kkutu.dialog.result.ok}"></button>
+                <button id="result-save" th:text="#{kkutu.dialog.result.saveReplay}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='DictionaryDiag',width=300,height=300,title=#{kkutu.dialog.dict.title})}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.dict.wpHere}"></h4>
+                <input id="dict-input" maxlength="200"
+                       th:placeholder="#{kkutu.dialog.dict.wpInput}">
+            </div>
+            <div class="dialog-bar" id="dict-output"
+                 style="height: 195px; overflow-y: scroll; color: #BBBBBB; background-color: #111111;"></div>
+            <div class="dialog-bar tail-button">
+                <button id="dict-search" th:text="#{kkutu.dialog.dict.searchBtn}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='InviteDiag',width=300,height=420,title=#{kkutu.dialog.invite.title})}">
+        <th:block layout:fragment="content">
+            <div class="invite-board" style="height: 355px; overflow-y: scroll;"></div>
+            <div class="dialog-bar tail-button">
+                <select id="ai-level">
+                    <option disabled th:text="#{kkutu.dialog.invite.level}"></option>
+                    <option value="0" th:text="#{kkutu.dialog.invite.level.0}"></option>
+                    <option value="1" th:text="#{kkutu.dialog.invite.level.1}"></option>
+                    <option value="2" th:text="#{kkutu.dialog.invite.level.2}"></option>
+                    <option value="3" selected th:text="#{kkutu.dialog.invite.level.3}"></option>
+                    <option value="4" th:text="#{kkutu.dialog.invite.level.4}"></option>
+                    <option value="5" th:text="#{kkutu.dialog.invite.level.5}"></option>
+                </select>
+                <button id="invite-robot" th:text="#{kkutu.dialog.invite.inviteAI}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='RevisedInviteDiag',width=355,height=135,title=#{kkutu.dialog.invite.title})}">
+        <th:block layout:fragment="content">
+            <button id="invite-kakao" th:utext="#{kkutu.dialog.invite.inviteKakao}"></button>
+            <button id="invite-link" th:utext="#{kkutu.dialog.invite.inviteLink}"></button>
+            <button id="invite-ingame" th:utext="#{kkutu.dialog.invite.ingame}"></button>
+            <button id="invite-copy" th:utext="#{kkutu.dialog.invite.inviteCopy}"></button>
+        </th:block>
+    </th:block>
+    <th:block layout:replace="~{view/kkutu/dialog::dialog(id='RoomInfoDiag',width=300,height=365)}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar room-info-head">
+                <h4 th:text="#{kkutu.dialog.roomInfo.roomTitle}"></h4>
+                <h4 class="dialog-bar-value ellipse" id="ri-title"></h4>
+                <h4 th:text="#{kkutu.dialog.roomInfo.gameMode}"></h4>
+                <h4 class="dialog-bar-value" id="ri-mode"></h4>
+                <h4 th:text="#{kkutu.dialog.roomInfo.rounds}"></h4>
+                <h4 class="dialog-bar-value" id="ri-round"></h4>
+            </div>
+            <div class="dialog-bar" style="padding: 2px 0px; border-top: 1px dashed #CCC; margin: 2px 0px;">
+                <h4 th:text="#{kkutu.dialog.roomInfo.players}"></h4>
+                <h4 class="dialog-bar-value" id="ri-limit"></h4>
+            </div>
+            <div class="dialog-bar" style="height: 190px; overflow-y: scroll;">
+                <div id="ri-players" style="width: 100%;"></div>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="room-info-join" th:text="#{kkutu.dialog.roomInfo.joinBtn}"></button>
+                <button id="room-info-master" th:text="#{kkutu.dialog.roomInfo.masterBtn}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block layout:replace
+                      ="~{view/kkutu/dialog::dialog(id='ProfileDiag',width=350)}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar profile-head">
+                <button id="profile-add-friend">
+                    <i class="fa-solid fa-user-plus button fa-fw" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="dialog-bar">
+                <h4 style="width: 16px;" class="profile-place-icon">
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                </h4>
+                <h4 class="dialog-bar-value" id="profile-place"></h4>
+            </div>
+            <div class="dialog-bar">
+                <h4 style="display:none; width: 16px;" class="profile-createdat-icon">
+                    <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+                </h4>
+                <h4 style="display:none;" class="dialog-bar-value" id="profile-createdat"></h4>
+            </div>
+            <div class="dialog-bar profile-record"
+                 style="padding: 2px 0px; border-top: 1px dashed #CCC; margin: 2px 0px; height: 175px; overflow-y: scroll;">
+                <div class="profile-record-field" style="font-weight: bold; text-align: center;">
+                    <div class="profile-field-name" th:text="#{kkutu.dialog.profile.gameMode}"></div>
+                    <div class="profile-field-record" th:text="#{kkutu.dialog.profile.record}"></div>
+                    <div class="profile-field-win-rate" th:text="#{kkutu.dialog.profile.winRate}"></div>
+                    <div class="profile-field-score" th:text="#{kkutu.dialog.profile.totalExp}"></div>
+                </div>
+                <div id="profile-record"></div>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="profile-whisper" th:text="#{kkutu.dialog.profile.whisper}">귓속말</button>
+                <button id="profile-shut" th:text="#{kkutu.dialog.profile.block}">차단</button>
+                <button id="profile-kick" th:text="#{kkutu.dialog.profile.kick}">강제퇴장</button>
+                <button id="profile-report" th:text="#{kkutu.dialog.profile.report}">신고하기</button>
+                <button id="profile-level" th:text="#{kkutu.dialog.profile.aiSetting}">AI 설정</button>
+                <button id="profile-dress" th:text="#{kkutu.dialog.profile.dress}">프로필 관리</button>
+                <button id="profile-handover" th:text="#{kkutu.dialog.profile.handover}">방장 인계</button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='ReportDialog',width=350,height=265,title=#{kkutu.dialog.report.title})}">
+        <th:block layout:fragment="content">
+            <b th:text="#{kkutu.dialog.report.category}" style="display:block;"></b>
+            <select id="rsl" style="width:100%; margin-top: 5px; margin-bottom: 5px;">
+                <option th:text="#{kkutu.dialog.report.category}" disabled selected></option>
+            
+                <optgroup th:label="#{kkutu.dialog.report.section.01}">
+                    <option th:text="#{kkutu.dialog.report.category.01}" value="01"></option>
+                    <option th:text="#{kkutu.dialog.report.category.02}" value="02"></option>
+                    <option th:text="#{kkutu.dialog.report.category.03}" value="03"></option>
+                </optgroup>
+            
+                <optgroup th:label="#{kkutu.dialog.report.section.02}">
+                    <option th:text="#{kkutu.dialog.report.category.04}" value="04"></option>
+                    <option th:text="#{kkutu.dialog.report.category.05}" value="05"></option>
+                </optgroup>
+            
+                <optgroup th:label="#{kkutu.dialog.report.section.03}">
+                    <option th:text="#{kkutu.dialog.report.category.06}" value="06"></option>
+                    <option th:text="#{kkutu.dialog.report.category.07}" value="07"></option>
+                    <option th:text="#{kkutu.dialog.report.category.08}" value="08"></option>
+                    <option th:text="#{kkutu.dialog.report.category.09}" value="09"></option>
+                    <option th:text="#{kkutu.dialog.report.category.10}" value="10"></option>
+                    <option th:text="#{kkutu.dialog.report.category.15}" value="15"></option>
+                </optgroup>
+            
+                <optgroup th:label="#{kkutu.dialog.report.section.04}">
+                    <option th:text="#{kkutu.dialog.report.category.11}" value="11"></option>
+                    <option th:text="#{kkutu.dialog.report.category.12}" value="12"></option>
+                </optgroup>
+            
+                <optgroup th:label="#{kkutu.dialog.report.section.05}">
+                    <option th:text="#{kkutu.dialog.report.category.13}" value="13"></option>
+                    <option th:text="#{kkutu.dialog.report.category.14}" value="14"></option>
+                    <option th:text="#{kkutu.dialog.report.category.16}" value="16"></option>
+                    <option th:text="#{kkutu.dialog.report.category.17}" value="17"></option>
+                    <option th:text="#{kkutu.dialog.report.category.18}" value="18"></option>
+                    <option th:text="#{kkutu.dialog.report.category.00}" value="00"></option>
+                </optgroup>
+            </select>
+            
+            <b th:text="#{kkutu.dialog.report.tail}" style="display:block;"></b>
+            <textarea id="rst"
+                      maxlength="250"
+                      placeholder="신고 사유를 250자 이내로 상세 입력해주세요. 상세하게 입력하실수록 빠른 처리가 가능해집니다."
+                      style="width:calc(100% - 12px);height:115px;margin-top:5px;"></textarea>
+            <div class="dialog-bar tail-button">
+                <button id="report-ok" class="confirm-btn" th:text="#{kkutu.dialog.report.ok}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='PolicyDiag',width=350,height=538,title=#{kkutu.dialog.policy.title})}">
+        <th:block layout:fragment="content">
+            <h4 style="font-weight: bold" th:text="#{kkutu.dialog.policy.terms}"></h4>
+            <div style="float: right; width: 100%; background-color: #FFF; border: 1px solid #CCC; margin-bottom: 2px;">
+                <iframe id="terms-policy" width="100%" style="height: 118px;"></iframe>
+            </div>
+            <h4 style="font-weight: bold" th:text="#{kkutu.dialog.policy.operation}"></h4>
+            <div style="float: right; width: 100%; background-color: #FFF; border: 1px solid #CCC; margin-bottom: 2px;">
+                <iframe id="operation-policy" width="100%" style="height: 118px;"></iframe>
+            </div>
+            <h4 style="font-weight: bold" th:text="#{kkutu.dialog.policy.privacy}"></h4>
+            <div style="float: right; width: 100%; background-color: #FFF; border: 1px solid #CCC; margin-bottom: 5px;">
+                <iframe id="privacy-policy" width="100%" style="height: 118px;"></iframe>
+            </div>
+            <div class="dialog-bar">
+                <p style="font-size: 11px; margin: 0; letter-spacing: -1px" th:text="#{kkutu.dialog.policy.tail}"></p>
+            </div>
+            <button id="policy-ok" class="confirm-btn" th:text="#{kkutu.dialog.policy.ok}"></button>
+        </th:block>
+    </th:block>
+    <th:block layout:replace="~{view/kkutu/dialog::dialog(id='SurveyDiag',width=350,height=538,title=#{kkutu.dialog.survey.title})}">
+        <th:block layout:fragment="content">
+            <div id="survey-list" style="height: 470px; overflow-y: scroll;"></div>
+            <div class="dialog-bar tail-button">
+                <button id="survey-close" class="confirm-btn" th:text="#{kkutu.dialog.survey.close}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='MessageDiag',width=300,height=150,title=#{kkutu.dialog.message.title})}">
+        <th:block layout:fragment="content">
+            <div class="msg-style" id="message-content" style="height: 80px;"></div>
+            <div class="dialog-bar tail-button">
+                <button id="message-no" th:text="#{kkutu.dialog.message.no}"></button>
+                <button id="message-ok" class="confirm-btn" th:text="#{kkutu.dialog.message.ok}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='PromptDiag',width=300,height=160,title=#{kkutu.dialog.message.title})}">
+        <th:block layout:fragment="content">
+            <div class="msg-style" id="prompt-content" style="height: 70px;"></div>
+            <input id="prompt-input" type="text" placeholder="입력..." style="width: calc(100% - 12px);">
+            <div class="dialog-bar tail-button">
+                <button id="prompt-no" th:text="#{kkutu.dialog.message.no}"></button>
+                <button id="prompt-ok" class="confirm-btn" th:text="#{kkutu.dialog.message.ok}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='WhichHandDiag',width=300,height=135,title=#{kkutu.dialog.message.title})}">
+        <th:block layout:fragment="content">
+            <div class="msg-style" id="hand-content" th:text="#{kkutu.js.dressWhichHand}" style="height: 65px;"></div>
+            <div class="dialog-bar tail-button">
+                <button id="hand-no" th:text="#{kkutu.dialog.message.no}"></button>
+                <button id="hand-right" th:text="#{kkutu.dialog.message.right}"></button>
+                <button id="hand-left" th:text="#{kkutu.dialog.message.left}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='KickVoteDiag',width=300,height=160,title=#{kkutu.dialog.kickVote.title})}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar" id="kick-vote-text" style="text-align: center;"></div>
+            <div class="dialog-bar" style="text-align: center;" th:text="#{kkutu.dialog.kickVote.notice}"></div>
+            <div class="dialog-bar">
+                <div class="graph kick-vote-time">
+                    <div class="graph-bar" style="width: NaN%;"></div>
+                </div>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="kick-vote-no" th:text="#{kkutu.dialog.kickVote.no}"></button>
+                <button id="kick-vote-yes" th:text="#{kkutu.dialog.kickVote.yes}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='PurchaseDiag',width=300,height=205,title=#{kkutu.dialog.purchase.title})}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar" style="display: none;">
+                <h4 th:text="#{kkutu.dialog.purchase.count}"></h4>
+                <div id="purchase-count">
+                    <button>MIN</button>
+                    <button>-</button>
+                    <b></b>
+                    <button>+</button>
+                    <button>MAX</button>
+                </div>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.purchase.pingBefore}"></h4>
+                <h4 class="dialog-bar-value purchase-ping" id="purchase-ping-before"></h4>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.purchase.pingCost}"></h4>
+                <h4 class="dialog-bar-value purchase-ping" id="purchase-ping-cost"></h4>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.purchase.pingAfter}"></h4>
+                <h4 class="dialog-bar-value purchase-ping" id="purchase-ping-after"></h4>
+            </div>
+            <div class="dialog-bar">
+                <h4 id="purchase-item-name" style="width: 100%; font-weight: bold;"></h4>
+            </div>
+            <div class="dialog-bar">
+                <h4 id="purchase-item-desc" style="width: 100%;"></h4>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="purchase-no" th:text="#{kkutu.dialog.purchase.cancel}"></button>
+                <button id="purchase-ok" class="confirm-btn" th:text="#{kkutu.dialog.purchase.ok}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='ReplayDiag',width=300,height=300,title=#{kkutu.dialog.replay.title})}">
+        <th:block layout:fragment="content">
+            <input accept=".kkio" id="replay-file" style="width: 288px;" type="file">
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.replay.recordDate}"></h4>
+                <h4 class="dialog-bar-value" id="replay-date">-</h4>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.replay.recordVersion}"></h4>
+                <h4 class="dialog-bar-value" id="replay-version">-</h4>
+            </div>
+            <div class="dialog-bar">
+                <h4 th:text="#{kkutu.dialog.replay.recordPlayers}"></h4>
+                <h4 class="dialog-bar-value" id="replay-players">-</h4>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="replay-view" th:text="#{kkutu.dialog.replay.viewBtn}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='DressDiag',width=350,height=460,title=#{kkutu.dialog.dress.title})}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar">
+                <h4 style="width: 80px;" th:text="#{kkutu.dialog.dress.nickname.name}"></h4>
+                <input id="dress-nickname" style="width: calc(255px - 85px)" maxlength="18"
+                       th:placeholder="#{kkutu.dialog.dress.nickname.placeHolder}" type="text">
+                <div class="dialog-opt" style="width: 80px">
+                    <input id="fixed-nickname" type="checkbox" style="margin-top: 5px; width: auto;">
+                    <label for="fixed-nickname" style="padding-top: 5px; display: block;" th:text="#{kkutu.dialog.dress.nickname.fixed}"></label>
+                </div>
+            </div>
+            <div class="dialog-bar">
+                <h4 style="width: 80px;" th:text="#{kkutu.dialog.dress.exordial.name}"></h4>
+                <input id="dress-exordial" maxlength="100"
+                       th:placeholder="#{kkutu.dialog.dress.exordial.placeHolder}" type="text">
+            </div>
+            <div class="dialog-bar">
+                <h4 style="width: 80px;" th:text="#{kkutu.dialog.dress.itemSearch.name}"></h4>
+                <input id="dress-search" maxlength="100"
+                       th:placeholder="#{kkutu.dialog.dress.itemSearch.placeHolder}" type="text">
+            </div>
+            <div class="dialog-bar" style="padding: 5px; width: 340px;">
+                <div class="moremi-category">
+                    <th:block th:each="moremiCategory : ${moremiCategories}">
+                        <div class="category-filter dress-type" th:id="${'dress-type-' + moremiCategory}"
+                             th:text="#{'item.category.' + ${moremiCategory}}"
+                             th:value="${#strings.listJoin(moremiGroups.get(moremiCategory), ',')}">
+                        </div>
+                    </th:block>
+                </div>
+                <div class="goods-box" id="dress-goods"></div>
+            </div>
+            <div class="dialog-bar tail-button">
+                <span id="dress-membership" th:text="#{kkutu.membership.0}"></span>
+                <button id="dress-ok" class="confirm-btn" th:text="#{kkutu.dialog.dress.ok}"></button>
+                <button id="dress-cf" th:text="#{kkutu.dialog.dress.charFactory}"></button>
+                <button id="dress-wardrobe" type="button" th:utext="#{kkutu.dialog.dress.wardrobe}"></button>
+                <!-- <button id="dress-sell"
+                        th:text="#{kkutu.dialog.dress.payback}"
+                        th:with="paybackHelp=#{kkutu.dialog.dress.paybackHelp}"></button> -->
+                <button id="dress-account-options" th:text="#{kkutu.dialog.dress.accountOptions}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='CharFactoryDiag',width=350,height=515,title=#{kkutu.dialog.charFactory.title})}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar" style="width: 350px;">
+                <div id="cf-tray"></div>
+                <div id="cf-dict"></div>
+            </div>
+            <div class="dialog-bar" style="width: 350px;"><!--<h4
+                    style="border-bottom: 1px solid #CCCCCC; width: 100%; height: 24px;"
+                    th:text="#{kkutu.dialog.charFactory.cfReward}"></h4>-->
+                <div id="cf-reward"></div>
+            </div>
+            <div class="dialog-bar" style="width: 350px;">
+                <div id="cf-cost"></div>
+            </div>
+            <div class="dialog-bar" id="cf-goods-list">
+                <div class="goods-box" id="cf-goods"></div>
+            </div>
+            <div class="dialog-bar tail-button">
+                <div class="char-tooltip">
+                    <input class="fa-pseudo search-box" id="char-search" type="text" th:placeholder="#{kkutu.dialog.charFactory.search}">
+                </div>
+                <button id="cf-reset"><i class="fa-solid fa-trash"></i></button>
+                <button id="cf-compose" th:text="#{kkutu.dialog.charFactory.cfCompose}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='ChatLogDiag',width=300,height=540,title=#{kkutu.dialog.chatLog.title})}">
+        <th:block layout:fragment="content">
+            <div id="chat-log-board" style="height: 475px; font-size: 11px; overflow-y: scroll;"></div>
+            <div class="dialog-bar tail-button">
+                <button id="cl-copy"><i class="fa-solid fa-copy"></i></button>
+                <button id="cl-report" th:text="#{kkutu.dialog.chatLog.report}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='ObtainDiag',width=300,height=200,title=#{kkutu.dialog.obtain.title},nocls=true)}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar">
+                <h4 style="width: 100%;" th:text="#{kkutu.dialog.obtain.obtained}"></h4>
+            </div>
+            <div class="jt-image" id="obtain-image" style="margin-left: 110px; width: 80px; height: 80px;"></div>
+            <div class="dialog-bar" id="obtain-name" style="text-align: center;"></div>
+            <div class="dialog-bar tail-button">
+                <button id="obtain-ok" class="confirm-btn" th:text="#{kkutu.dialog.obtain.ok}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='HelpDiag',width=350,height=400,title=#{kkutu.dialog.help.title})}">
+        <th:block layout:fragment="content">
+            <iframe height="375" id="help-board" width="350"></iframe>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='BulletinDiag',height=400,title=#{kkutu.dialog.bulletin.title})}">
+        <th:block layout:fragment="content">
+            <iframe id="bulletin-board" width="300" height="375"></iframe>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='ExchangeDiag',width=300,height=430,title=#{kkutu.dialog.exchange.title})}">
+        <th:block layout:fragment="content">
+            <div class="dialog-bar">
+                <h4 id="exchange-cost-desc" th:text="#{kkutu.dialog.exchange.cost}" style="width: 100%;"></h4>
+            </div>
+            <div id="exchange-cost" class="dialog-bar" style="height: 180px; overflow-y: scroll"></div>
+            <div class="dialog-bar">
+                <h4 id="exchange-gives-desc" th:text="#{kkutu.dialog.exchange.gives}" style="width: 100%;"></h4>
+            </div>
+            <div id="exchange-gives" class="dialog-bar" style="height: 90px; overflow-y: scroll"></div>
+            <div class="dialog-bar">
+                <h4 id="exchange-message" style="width: 100%;"></h4>
+            </div>
+            <div class="dialog-bar tail-button">
+                <button id="exchange-no" th:text="#{kkutu.dialog.exchange.cancel}"></button>
+                <button id="exchange-ok" class="confirm-btn" th:text="#{kkutu.dialog.exchange.ok}"></button>
+            </div>
+        </th:block>
+    </th:block>
+    <!-- Social Tab -->
+    <th:block
+            layout:replace="~{view/kkutu/dialog::dialog(id='SocialDiag',width=320,height=450,title=#{kkutu.product.social.title})}">
+        <th:block layout:fragment="content">
+            <div class="sidebar-tabs">
+                <div class="sidebar-tab" id="SocialDiagFriend" th:text="#{kkutu.product.social.friend}"></div>
+                <div class="sidebar-tab" id="SocialDiagBlock" th:text="#{kkutu.product.social.block}"></div>
+                <div class="sidebar-tab" id="SocialDiagAlert" th:text="#{kkutu.product.social.alert}"></div>
+                <div class="sidebar-tab" id="SocialDiagMailBox" th:text="#{kkutu.product.social.mailBox}"></div>
+            </div>
+
+            <div class="sidebar-content">
+                <div id="SocialContentFriend"></div>
+                <div id="SocialContentBlock"></div>
+                <div id="SocialContentAlert">
+                    <div class="sidebar-alert-list"></div>
+                </div>
+                <div id="SocialContentMailBox">
+                    <div class="sidebar-mail-list"></div>
+                    <div class="sidebar-mail-recieve"></div>
+                </div>
+            </div>
+        </th:block>
+    </th:block>
+
+    <div class="UserListBox Product" style="display: none;">
+        <h5 class="product-title">
+            <i class="UserListTitle" style="font-style: unset"></i>
+            <div class="user-list-sort" style="width: 32%;max-width:90px;text-align: center;position: relative;">
+                <div id="UserListSortBtn" class="title-btn title-btn-r" th:utext="#{kkutu.product.userList.sort.title}"></div>
+                <div class="sort-radio" id="UserListSortRadio">
+                    <input type="radio" id="user-list-name" name="userListSort" value="name">
+                    <label for="user-list-name" th:utext="#{kkutu.product.userList.sort.name}">가나다순 &nbsp;</label>
+                    <input type="radio" id="user-list-level" name="userListSort" value="score">
+                    <label for="user-list-level" th:utext="#{kkutu.product.userList.sort.score}">레벨높은순</label>
+                    <input type="radio" id="user-list-entry" name="userListSort" value="entry" checked>
+                    <label for="user-list-entry" th:utext="#{kkutu.product.userList.sort.entry}">접속순 &nbsp;</label>
+                </div>
+            </div>
+        </h5>
+        <div class="product-body">
+            <div class="event-list">
+            </div>
+            <div class="user-list">
+                <div th:text="#{kkutu.product.roomList.loading}"></div>
+            </div>
+        </div>
+    </div>
+    <th:block
+            layout:replace="~{view/kkutu/product::product(id='EventList',title=#{kkutu.product.eventList.title})}"
+            style="display: none;">
+        <th:block layout:fragment="content"></th:block>
+    </th:block>
+    <div class="RoomListBox Product" style="display: none;">
+        <h5 class="product-title">
+            <i class="RoomListTitle" style="font-style: unset"></i>
+            <div class="room-list-refresh" style="width: 14%;min-width:75px;float:right;text-align: center;position: relative;">
+                <div id="RoomListRefreshBtn" class="title-btn title-btn-r" th:utext="#{kkutu.product.roomList.refresh}"></div>
+            </div>
+            <div class="room-list-sort" style="width: 10%;min-width:60px;float:right;text-align: center;position: relative;">
+                <div id="RoomListSortBtn" class="title-btn title-btn" th:utext="#{kkutu.product.roomList.sort.title}"></div>
+                <div class="sort-radio" id="RoomListSortRadio">
+                    <input type="checkbox" id="room-list-only-waiting" name="roomListSort">
+                    <label for="room-list-only-waiting" th:utext="#{kkutu.product.roomList.sort.only-waiting}"></label>
+                    <input type="checkbox" id="room-list-only-unlock" name="roomListSort">
+                    <label for="room-list-only-unlock" th:utext="#{kkutu.product.roomList.sort.only-unlock}"></label>
+                </div>
+            </div>
+        </h5>
+        <div class="product-body">
+            <div th:text="#{kkutu.product.roomList.loading}"></div>
+        </div>
+    </div>
+    <th:block layout:replace="~{view/kkutu/product::product(id='Shop',title=#{kkutu.product.shop.title})}">
+        <th:block layout:fragment="content">
+            <div class="eventFrame"></div>
+            <div class="shop-categories">
+                <th:block th:each="moremiCategory : ${moremiCategories}">
+                    <div class="category-filter shop-type" th:id="${'shop-type-' + moremiCategory}"
+                         th:value="${#strings.listJoin(moremiGroups.get(moremiCategory), ',')}"
+                         th:text="#{'item.category.' + ${moremiCategory}}">
+                    </div>
+                </th:block>
+                <th:block>
+                    <div class="category-filter shop-type event-category" id="shop-type-exchange"
+                        value="exchange"
+                        th:text="#{item.category.exchange}">
+                    </div>
+                    <div class="category-filter shop-type event-category" id="shop-type-convert"
+                        value="convert"
+                        th:text="#{item.category.convert}">
+                    </div>
+                </th:block>
+                <div class="shop-tooltip">
+                    <div class="ShopSort">
+                        <div id="ShopSortBtn" class="category-filter sort-btn" width="24px">
+                            <i class="fa-solid fa-sort-numeric-asc fa-fw"></i>
+                        </div>
+                        <div id="shop-radio" class="sort-radio">
+                            <input type="radio" name="shopSort" id="shop-name" value="name">
+                            <label for="shop-name" th:utext="#{item.sort.name}">가나다순</label>
+
+                            <input type="radio" name="shopSort" id="shop-updated-at" value="updatedAt" checked>
+                            <label for="shop-updated-at" th:utext="#{item.sort.updatedAt}">최근등록순</label>
+
+                            <input type="radio" name="shopSort" id="shop-cost-low" value="lowCost">
+                            <label for="shop-cost-low" th:utext="#{item.sort.lowCost}">낮은가격순</label>
+
+                            <input type="radio" name="shopSort" id="shop-cost-high" value="highCost">
+                            <label for="shop-cost-high" th:utext="#{item.sort.highCost}">높은가격순</label>
+
+                            <input type="radio" name="shopSort" id="shop-hit" value="hit">
+                            <label for="shop-hit" th:utext="#{item.sort.hit}">누적판매순</label>
+                        </div>
+                    </div>
+                    <input class="fa-pseudo search-box" id="shop-search" type="text" th:placeholder="#{'item.search'}">
+                </div>
+            </div>
+            <a target="_blank" class="category-filter shop-type event-category"
+               style="width: 100px !important; float: right; display: block; margin: -3px 0px 5px 0px"
+               th:text="#{'item.info.text'}" th:href="#{'item.info.href'}"></a>
+            <div id="shop-shelf" style="width: 100%; height: 320px; overflow-y: scroll;"></div>
+        </th:block>
+    </th:block>
+    <th:block layout:replace="~{view/kkutu/product::product(id='Room',title=#{kkutu.product.room.title})}">
+        <th:block layout:fragment="content">
+            <div class="team-selector">
+                <div class="team-button team-0" id="team-0" th:text="#{kkutu.product.room.teamSolo}"></div>
+                <div class="team-button team-1" id="team-1">A</div>
+                <div class="team-button team-2" id="team-2">B</div>
+                <div class="team-button team-3" id="team-3">C</div>
+                <div class="team-button team-4" id="team-4">D</div>
+            </div>
+            <div class="room-users"></div>
+        </th:block>
+    </th:block>
+    <th:block layout:replace="~{view/kkutu/product::product(id='Game',title=#{kkutu.product.game.title})}">
+        <th:block layout:fragment="content">
+            <div class="game-head">
+                <div class="b-left bb" style="display: none;"></div>
+                <div class="b-left cwcmd" style="display: none;">
+                    <div class="cw-q-head"></div>
+                    <input id="cw-q-input" style="width: 313px; height: 20px; font-size: 15px;"
+                           th:placeholder="#{kkutu.product.game.inputHere}">
+                    <div class="cw-q-body"></div>
+                </div>
+                <div class="jjoriping"><img class="jjoObj jjoEyeL"
+                                            src="https://cdn.kkutu.io/img/jjoeyeL.svg" alt="캐릭터 왼쪽 눈"><img
+                        class="jjoObj jjoNose" src="https://cdn.kkutu.io/img/jjonose.svg" alt="캐릭터 코"><img
+                        class="jjoObj jjoEyeR" src="https://cdn.kkutu.io/img/jjoeyeR.svg" alt="캐릭터 오른쪽 눈">
+                    <div class="jjoDisplayBar">
+                        <div class="jjo-display"></div>
+                        <div class="graph jjo-turn-time">
+                            <div class="graph-bar" style="width: NaN%;"></div>
+                        </div>
+                        <div class="graph jjo-round-time">
+                            <div class="graph-bar" style="width: NaN%;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="items"></div>
+                <div class="hints" style="display: none;"></div>
+                <div style="display: none;" class="tools">
+                    <div style="width: 100%;">
+                        <div style="float: left; width: 35%;">
+                            <span id="themeis" th:text="#{kkutu.js.themeIs}"></span>
+                        </div>
+                        <div style="float: left; width: 65%;">
+                            <span id="themeis-title"></span>
+                        </div>
+                    </div>
+                    <div style="width: 100%;">
+                        <div style="float: left; width: 35%;">
+                            <span id="drawing" th:text="#{kkutu.js.wordIs}"></span>
+                        </div>
+                        <div style="float: left; width: 65%;">
+                            <span id="drawing-title"></span>
+                        </div>
+                    </div>
+                    <div style="width: 100%;">
+                        <label for="drawing-line-width" th:text="#{kkutu.js.drawingLineWidth}"></label>
+                        <input id="drawing-line-width" type="range" value="1" min="1" max="40" />
+                    </div>
+                    <div class="palette">
+                        <div>
+                            <button class="button-color" id="color-red"></button>
+                        </div>
+                        <div>
+                            <button class="button-color" id="color-orange"></button>
+                        </div>
+                        <div>
+                            <button class="button-color" id="color-yellow"></button>
+                        </div>
+                        <div>
+                            <button class="button-color" id="color-green"></button>
+                        </div>
+                        <div>
+                            <button class="button-color" id="color-blue"></button>
+                        </div>
+                        <div>
+                            <button class="button-color" id="color-indigo"></button>
+                        </div>
+                        <div>
+                            <button class="button-color" id="color-violet"></button>
+                        </div>
+                        <div>
+                            <button class="button-color" id="color-black"></button>
+                        </div>
+                        <div>
+                            <button class="button-color" id="color-white"></button>
+                        </div>
+                    </div>
+                    <div style="width: 100%;">
+                        <div style="float: left; max-width: 25%;">
+                            <label for="drawing-color" th:text="#{kkutu.js.drawingColor}"></label>
+                            <input id="drawing-color" type="color" value="#000000" />
+                        </div>
+                        <div style="display: flex; max-width: 60%; margin-top: 14px;">
+                            <button id="drawing-clear"><i class="fa-solid fa-trash fa-fw"></i></button>
+                            <button id="drawing-select"><i class="fa-solid fa-mouse-pointer fa-fw"></i></button>
+                            <button id="drawing-pencil"><i class="fa-solid fa-pencil fa-fw"></i></button>
+                            <button id="drawing-spray"><i class="fa-solid fa-paint-brush fa-fw"></i></button>
+                            <button id="drawing-circle"><i class="fa-solid fa-circle fa-fw"></i></button>
+                            <button id="drawing-eraser"><i class="fa-solid fa-eraser fa-fw"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="chain"></div>
+                <div class="rounds"></div>
+                <div class="history-holder">
+                    <div class="history"></div>
+                </div>
+            </div>
+            <div class="game-body"></div>
+            <div class="game-input">
+                <input id="game-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" inputmode="text" enterkeyhint="go"
+                        th:placeholder="#{kkutu.product.game.yourTurn}">
+            </div>
+        </th:block>
+    </th:block>
+    <div class="ChatBox Product" style="display:none">
+        <h5 class="product-title">
+            <span th:utext="#{kkutu.product.chat.title}" style="display: block"></span>
+        </h5>
+        <div class="chat-tooltip" style="display: flex;float: right;margin-top: -22px">
+            <input type="checkbox" id="chat-auto-scroll-cbx" checked="checked" style="margin-top: 1px"/>
+            <label for="chat-auto-scroll-cbx" style="font-size: 12px; margin-right: 5px" th:text="#{kkutu.product.chat.autoScroll}"></label>
+        </div>
+        <div class="product-body">
+            <div id="Chat"></div>
+            <input class="kwjuJw2M" id="Talk" maxlength="180" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" enterkeyhint="send"
+                    style="display:none;visibility:hidden;">
+            <input class="kwjuJw2M" id="jkpA3mRw" maxlength="180" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" enterkeyhint="send"
+                    th:placeholder="#{kkutu.product.chat.info}">
+            <button id="ChatBtn" th:text="#{kkutu.product.chat.sendBtn}"></button>
+        </div>
+    </div>
+    <th:block layout:replace="~{view/kkutu/product::product(id='Me',title=#{kkutu.product.me.title})}">
+        <th:block layout:fragment="content">
+            <div class="moremi my-image"></div>
+            <div class="my-stat">
+                <div class="jt-image my-stat-level"></div>
+                <div class="my-stat-name ellipse"></div>
+                <div class="my-stat-record"></div>
+                <div class="my-stat-ping"></div>
+                <div>
+                    <div class="graph my-okg">
+                        <div class="graph-bar" style="width: NaN%;"></div>
+                    </div>
+                    <div class="bar-text my-okg-text"></div>
+                    <div class="expl" style="width: initial;">
+                        <div style="color: #CCCCCC;" th:utext="#{kkutu.product.me.okgExpl}"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="my-level"></div>
+            <div class="graph my-gauge">
+                <div class="graph-bar" style="width: NaN%;"></div>
+            </div>
+            <div class="bar-text my-gauge-text"></div>
+        </th:block>
+    </th:block>
+    <th:block
+            layout:replace="~{view/kkutu/product::product(id='TLXFQZ',title=#{portal.ad.title},createWithShown=true)}">
+        <th:block layout:fragment="content">
+            <ins class="kakao_ad_area"
+                 style="display:block; margin: 0 auto; width: 320px; height: 100px;"
+                 data-ad-unit = "DAN-EYG7HMjQqivIXFNa"
+                 data-ad-width = "320"
+                 data-ad-height = "100"
+            ></ins>
+            <ins class="kakao_ad_area"
+                 style="display:block; margin: 0 auto; width: 320px; height: 50px;"
+                 data-ad-unit = "DAN-ftEmFfVSbwkdD33G"
+                 data-ad-width = "320"
+                 data-ad-height = "50"
+            ></ins>
+            <!-- 끄투리오 - 하단 배너 (모바일)
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="ca-pub-7356923884519790"
+                 data-ad-slot="4321901032"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins> -->
+        </th:block>
+    </th:block>
+    <div id="MessageOverlay"></div>
+    <div id="ShopCartSidebar" style="display: none;"></div>
+    <div id="Scenario" style="display: none;"></div>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer type="text/javascript" crossorigin="anonymous"></script>
+    <!-- <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?compat=recaptcha" async defer type="text/javascript"></script> -->
+    <!-- <script th:src="@{${cdnHost} + '/js/in_game_util.js?rv=' + ${runnerVersion}}" type="text/javascript"></script> -->
+    <script th:src="@{${cdnHost} + '/js/kawaiii.min.js?rv=' + ${runnerVersion}}" type="text/javascript"></script>
+    <script th:src="@{${cdnHost} + '/js/in_game_kkutu_security.min.js?rv=' + ${runnerVersion}}" type="text/javascript"></script>
+    <script th:src="@{${cdnHost} + '/js/in_game_kkutu.min.js?rv=' + ${runnerVersion}}" type="text/javascript"></script>
+    <script th:src="@{${cdnHost} + '/js/modules.min.js?rv=' + ${runnerVersion}}" type="text/javascript"></script>
+    <script async src="//t1.daumcdn.net/kas/static/ba.min.js" type="text/javascript"></script>
+</div>
