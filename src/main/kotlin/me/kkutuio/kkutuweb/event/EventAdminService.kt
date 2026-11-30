@@ -214,7 +214,7 @@ class EventAdminService(private val jdbc: JdbcTemplate, private val mapper: Obje
         listOf("DAILY_REWARDS", "STREAK_REWARDS", "CUMULATIVE_REWARDS").forEach { key ->
             val rewards = node.path(key)
             if (rewards.isMissingNode) return@forEach
-            require(rewards.isArray) { "$key 는 배열이어야 합니다." }
+            require(rewards.isArray) { "${key}는 배열이어야 합니다." }
             val days = mutableSetOf<Int>()
             rewards.forEach { entry ->
                 val day = entry.path("day").asInt()

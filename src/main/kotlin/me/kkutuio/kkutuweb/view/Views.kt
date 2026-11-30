@@ -29,7 +29,7 @@ object Views {
     )
 
     fun HttpServletRequest.getView(view: View): String {
-        val desktopAndMobile = viewMap[view] ?: error("${view.name} 를 ViewMap 에서 찾을 수 없습니다.")
+        val desktopAndMobile = viewMap[view] ?: error("${view.name}를 ViewMap에서 찾을 수 없습니다.")
 
         val userAgent = this.getHeader(HttpHeaders.USER_AGENT)
         return if (userAgent != null && userAgent.lowercase().contains("mobile")) {

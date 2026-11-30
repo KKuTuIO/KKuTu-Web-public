@@ -703,7 +703,7 @@ class ModerationService(
                 """.trimIndent(),
                 if (overridden) "OVERRIDDEN" else "RESOLVED",
                 actorId,
-                if (overridden) "IP 제재 $inquiryId 로 변경 (기존 $overriddenInquiryId)"
+                if (overridden) "IP 제재 ${inquiryId}로 변경 (기존 $overriddenInquiryId)"
                 else "IP 제재 $inquiryId 연결",
                 reportId
             )
@@ -857,7 +857,7 @@ class ModerationService(
                 """.trimIndent(),
                 if (overridden) "OVERRIDDEN" else "RESOLVED",
                 actorId,
-                if (overridden) "제재 $inquiryId 로 변경 (기존 $overriddenInquiryId)"
+                if (overridden) "제재 ${inquiryId}로 변경 (기존 $overriddenInquiryId)"
                 else "제재 $inquiryId 연결",
                 reportId
             )

@@ -19,14 +19,14 @@ object InventoryJsonValidator {
                 value.isObject -> {
                     val amount = value.get("value")
                     require(amount != null && amount.isIntegralNumber && amount.asLong() in 0..MAX_ITEM_VALUE) {
-                        "$key 의 value 는 0 이상의 정수여야 합니다."
+                        "${key}의 value는 0 이상의 정수여야 합니다."
                     }
                     val expire = value.get("expire")
                     require(expire == null || (expire.isIntegralNumber && expire.asLong() >= 0)) {
-                        "$key 의 expire 는 0 이상의 정수(초)여야 합니다."
+                        "${key}의 expire는 0 이상의 정수(초)여야 합니다."
                     }
                     require(value.propertyNames().all { it == "value" || it == "expire" }) {
-                        "$key 에는 value, expire 외의 값을 넣을 수 없습니다."
+                        "${key}에는 value, expire 외의 값을 넣을 수 없습니다."
                     }
                 }
                 else -> throw IllegalArgumentException("$key 항목은 정수 또는 {value, expire} 객체여야 합니다.")

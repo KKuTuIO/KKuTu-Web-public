@@ -85,7 +85,7 @@ class GameClient(
         if (!reconnectEnabled) return
         if (!reconnectScheduled.compareAndSet(false, true)) return
         logger.info(
-            "$port @ 게임서버#${id} 에 ${reconnectRetryIntervalSeconds}초 후 재연결을 시도합니다."
+            "$port @ 게임서버#${id}에 ${reconnectRetryIntervalSeconds}초 후 재연결을 시도합니다."
         )
         reconnectScheduler.schedule({
             reconnectScheduled.set(false)
@@ -102,7 +102,7 @@ class GameClient(
 
     override fun onConnected(websocket: WebSocket, headers: MutableMap<String, MutableList<String>>) {
         reconnectScheduled.set(false)
-        logger.info("$port @ 게임서버#${id} 가 연결되었습니다.")
+        logger.info("$port @ 게임서버#${id}가 연결되었습니다.")
     }
 
     override fun onDisconnected(
@@ -117,8 +117,8 @@ class GameClient(
         }
         pendingRequests.clear()
         if (webSocket === websocket) webSocket = null
-        if (closedByServer) logger.info("서버에 의해 $port @ 게임서버#${id} 의 연결이 끊어졌습니다.")
-        else logger.info("$port @ 게임서버#${id} 의 연결이 끊어졌습니다.")
+        if (closedByServer) logger.info("서버에 의해 $port @ 게임서버#${id}의 연결이 끊어졌습니다.")
+        else logger.info("$port @ 게임서버#${id}의 연결이 끊어졌습니다.")
         scheduleReconnect()
     }
 
@@ -129,7 +129,7 @@ class GameClient(
     }
 
     override fun onError(websocket: WebSocket, cause: WebSocketException) {
-        logger.error("$port @ 게임서버#${id} 에서 오류가 발생했습니다.", cause)
+        logger.error("$port @ 게임서버#${id}에서 오류가 발생했습니다.", cause)
         invalidateAndReconnect(websocket)
     }
 

@@ -256,7 +256,7 @@ class AccountSecurityService(
         if (!dao.consumeEmailBackupCodeQuota(account.id)) throw IdpException("rate_limited", "전자 메일 인증 코드는 5분에 한 번, 계정당 하루 10회까지 보낼 수 있습니다.", 429)
         val code = SecretTools.randomToken(8).uppercase()
         dao.saveOneTimeToken(SecretTools.sha256(code), account.id, purpose, emptyMap(), Instant.now().plusSeconds(300))
-        deliver(email, "끄투리오 2단계 인증", "고객님 계정의 인증 코드는 $operation 입니다. 5분 안에 입력해 주세요.\n\n$code")
+        deliver(email, "끄투리오 2단계 인증", "고객님 계정의 인증 코드는 ${operation}입니다. 5분 안에 입력해 주세요.\n\n$code")
         dao.audit(account.id, "EMAIL_MFA_LOGIN_CODE_SENT")
     }
 

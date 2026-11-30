@@ -11,7 +11,7 @@
 
 글자로 놀자, 끄투리오. [kkutu.io](https://kkutu.io)
 
-## 먼저 읽어 주세요
+## 필독
 
 - 실제 끄투리오 서비스 운영에 사용 중인 코드이므로, 끄투리오에 저작권이 있는 고유 리소스가 포함되어 있습니다. 코드를 가져다 쓰실 때는 해당 리소스를 반드시 제거하고 사용해 주세요.
 - 프로젝트 외부에서 별도로 개발·운영 중인 일부 기능은 이 저장소에 포함되어 있지 않을 수 있습니다.
@@ -19,7 +19,7 @@
 
 ## 소개
 
-끄투리오의 웹 서버 소스 코드입니다. [horyu1234](https://github.com/horyu1234) 님의 [KKuTu-Web](https://github.com/KKuTu-Web)을 기반으로 제작되었으며, [JJoriping](https://github.com/JJoriping) 님의 [KKuTu](https://github.com/JJoriping/KKuTu) 게임 서버와 호환됩니다. 함께 구동할 수 있는 [게임 서버](https://github.com/KKuTuIO/KKuTu-Game/tree/public) 소스 코드 역시 공개되어 있습니다.
+끄투리오의 웹 서버 소스 코드입니다. [horyu1234](https://github.com/horyu1234)의 [KKuTu-Web](https://github.com/KKuTu-Web)을 기반으로 제작되었으며, [JJoriping](https://github.com/JJoriping)님의 [KKuTu](https://github.com/JJoriping/KKuTu) 게임 서버와 호환됩니다. 함께 구동할 수 있는 [게임 서버](https://github.com/KKuTuIO/KKuTu-Game/tree/public) 소스 코드 역시 공개되어 있습니다.
 
 기존 KKuTu 웹 서버를 새로 구현하여, 게임 서버를 재구축하거나 각종 버그 수정 및 기능 패치를 진행할 때 소요되는 개발 리소스를 줄이고자 시작된 프로젝트입니다. 현재 주식회사 큐브시티에서 관리하고 있습니다.
 
@@ -72,9 +72,3 @@ pnpm install && pnpm build   # 프런트엔드 빌드
 글자로 놀자! 끄투 온라인. 끄투는 JJoriping의 오픈소스 KKuTu를 기반으로 제작되었으며,
 horyu1234의 KKuTu-Web을 기반으로 하는 KKuTuIO의 KKuTu-Web을 기반으로 두고 있습니다.
 ```
-
-## 감사의 말
-
-- [JJoriping](https://github.com/JJoriping): 끄투 원작자
-- [horyu1234](https://github.com/horyu1234): KKuTu-Web 원작자
-- [kdhkr](https://github.com/kdhkr), [Preta-Crowz](https://github.com/Preta-Crowz), 그리고 프로젝트에 힘을 보태주신 모든 기여자 분들
